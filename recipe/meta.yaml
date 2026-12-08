@@ -1,7 +1,7 @@
-{% set version = "3.8.0" %}
+{% set version = "3.9.1" %}
 # NVIDIA publishes the CUDA 12 and CUDA 13 nvshmem_python sources under different build IDs.
-{% set nvshmem4py_version = "0.4.0.38976383" %}  # [(cuda_compiler_version or "").startswith("12")]
-{% set nvshmem4py_version = "0.4.0.38966635" %}  # [(cuda_compiler_version or "").startswith("13")]
+{% set nvshmem4py_version = "0.5.0.39582203" %}  # [(cuda_compiler_version or "").startswith("12")]
+{% set nvshmem4py_version = "0.5.0.39582307" %}  # [(cuda_compiler_version or "").startswith("13")]
 {% set cuda_major = environ.get("cuda_compiler_version", "13.0").split(".")[0] %}
 {% set soname = version.split(".")[0] %}
 
@@ -11,20 +11,20 @@ package:
 
 source:
   - url: "https://developer.download.nvidia.com/compute/nvshmem/redist/libnvshmem/linux-x86_64/libnvshmem-linux-x86_64-{{ version }}_cuda12-archive.tar.xz"  # [linux and x86_64 and (cuda_compiler_version or "").startswith("12")]
-    sha256: "328461eef448a2c7daa02efb36ff839d7811f1f563782979052b75796656b4cf"  # [linux and x86_64 and (cuda_compiler_version or "").startswith("12")]
+    sha256: "fcebb612195b8508aea082eb7d883eab06af4e095d4533308ea077589cc0d4b6"  # [linux and x86_64 and (cuda_compiler_version or "").startswith("12")]
   - url: "https://developer.download.nvidia.com/compute/nvshmem/redist/libnvshmem/linux-x86_64/libnvshmem-linux-x86_64-{{ version }}_cuda13-archive.tar.xz"  # [linux and x86_64 and (cuda_compiler_version or "").startswith("13")]
-    sha256: "254f6df1e9860d44b0d8a88f0a779f3881213031547cf28d71bb6d40e821e6ae"  # [linux and x86_64 and (cuda_compiler_version or "").startswith("13")]
+    sha256: "e99d33b8196ec46aa661507fda45c2716d8eaca1b62fdbeddfb20e35587c431b"  # [linux and x86_64 and (cuda_compiler_version or "").startswith("13")]
   - url: "https://developer.download.nvidia.com/compute/nvshmem/redist/libnvshmem/linux-sbsa/libnvshmem-linux-sbsa-{{ version }}_cuda12-archive.tar.xz"  # [linux and aarch64 and (cuda_compiler_version or "").startswith("12") and arm_variant_type == "sbsa"]
-    sha256: "31f61615ec521b65d3ec6ae03c63a985b5eead7a8e906eea913b3d5bddbe021d"  # [linux and aarch64 and (cuda_compiler_version or "").startswith("12") and arm_variant_type == "sbsa"]
+    sha256: "a4121f3b24c3974f250d522412612dc8853a9e915dd8f7e769f7e4ea6dd507b4"  # [linux and aarch64 and (cuda_compiler_version or "").startswith("12") and arm_variant_type == "sbsa"]
   - url: "https://developer.download.nvidia.com/compute/nvshmem/redist/libnvshmem/linux-sbsa/libnvshmem-linux-sbsa-{{ version }}_cuda13-archive.tar.xz"  # [linux and aarch64 and (cuda_compiler_version or "").startswith("13") and arm_variant_type == "sbsa"]
-    sha256: "949de817686f8d65c278c5e644c86c69271d63945db2ca71a40c2f7db9b134f6"  # [linux and aarch64 and (cuda_compiler_version or "").startswith("13") and arm_variant_type == "sbsa"]
+    sha256: "ce2a0dbc0b686b22148e9a618fdb883aee7ff4b9d7acaa075403c2bd554034e9"  # [linux and aarch64 and (cuda_compiler_version or "").startswith("13") and arm_variant_type == "sbsa"]
   - url: "https://developer.download.nvidia.com/compute/nvshmem/redist/nvshmem_python/source/nvshmem_python-source-{{ nvshmem4py_version }}_cuda{{ cuda_major }}-archive.tar.xz"
     folder: nvshmem4py
-    sha256: "38455f031095d4a65e7d669a27cdabb4c8cd19550a74e4b433e0e45a33f7b57b"  # [(cuda_compiler_version or "").startswith("12")]
-    sha256: "19b9a2bd67e3d9615f3d082b5f4319a8acb83140a56868a9db5a77b9c1221064"  # [(cuda_compiler_version or "").startswith("13")]
+    sha256: "5ea202b970148166907ad3615a5396787957095636e0df6360b03a04c4065c42"  # [(cuda_compiler_version or "").startswith("12")]
+    sha256: "f671266a7e17d342fe1781edd64715aef756c03351c66d77f6aae83805fac46e"  # [(cuda_compiler_version or "").startswith("13")]
 
 build:
-  number: 2
+  number: 0
   skip: true  # [not (linux64 or aarch64) or cuda_compiler_version in (None, "None")]
 
 requirements:
@@ -119,12 +119,10 @@ outputs:
       - bin/hydra_nameserver
       - bin/hydra_persist
       - include/nvshmem*.h
-      - include/bootstrap_device_host
+      - include/c_api
+      - include/cpp_api
       - include/device
-      - include/device_host
-      - include/device_host_transport
       - include/gpunetio
-      - include/host
       - include/non_abi
       - lib/cmake/nvshmem
       - lib/*nvshmem*.so
@@ -160,12 +158,13 @@ outputs:
         - test -f $PREFIX/bin/perftest/host/init/malloc
         - test -f $PREFIX/bin/perftest/host/pt-to-pt/bw
         - test -f $PREFIX/bin/perftest/host/coll/broadcast_on_stream
-        - test -f $PREFIX/include/bootstrap_device_host/nvshmem_uniqueid.h
+        - test -f $PREFIX/include/c_api/nvshmem_api.h
+        - test -f $PREFIX/include/c_api/nvshmem_api_constants.h
+        - test -f $PREFIX/include/c_api/nvshmem_types.h
+        - test -f $PREFIX/include/c_api/nvshmemx_uniqueid.h
+        - test -f $PREFIX/include/cpp_api/nvshmemx_tile_api.hpp
         - test -f $PREFIX/include/device/nvshmem_defines.h
-        - test -f $PREFIX/include/device_host/nvshmem_types.h
-        - test -f $PREFIX/include/host/nvshmem_api.h
         - test -f $PREFIX/include/non_abi/device/coll/defines.cuh
-        - test -f $PREFIX/include/device_host_transport/nvshmem_constants.h
         - test -f $PREFIX/include/gpunetio/doca_gpunetio_host.h
         - test -f $PREFIX/include/nvshmem.h
         - test -f $PREFIX/include/nvshmemx.h
@@ -191,8 +190,15 @@ outputs:
         - test -f $PREFIX/share/skills/nvshmem-install/SKILL.md
 
   - name: libnvshmem-static
+    build:
+      missing_dso_whitelist:
+        # lib/libnvshmem_device.tilelib (NVSHMEM >= 3.9, CUDA 13 archives) is an ELF payload that
+        # names glibc by absolute /lib64 path; it is repackaged as-is and glibc comes from the host.
+        - "*/libdl.so.2"
+        - "*/libc.so.6"
     files:
       - lib/libnvshmem*.a
+      - lib/*nvshmem*.tilelib*
     requirements:
       run:
         - {{ pin_subpackage("libnvshmem-dev", exact=True) }}
