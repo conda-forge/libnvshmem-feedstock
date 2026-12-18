@@ -24,7 +24,7 @@ source:
     sha256: "f671266a7e17d342fe1781edd64715aef756c03351c66d77f6aae83805fac46e"  # [(cuda_compiler_version or "").startswith("13")]
 
 build:
-  number: 0
+  number: 1
   skip: true  # [not (linux64 or aarch64) or cuda_compiler_version in (None, "None")]
 
 requirements:
